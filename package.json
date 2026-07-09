@@ -1,0 +1,19 @@
+{
+  "name": "aws-cicd-demo",
+  "version": "1.0.0",
+  "description": "Minimal Node.js app to practice CodeCommit(GitHub)/CodeBuild/CodeDeploy/CodePipeline",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "NODE_ENV=development nodemon src/index.js",
+    "test": "NODE_ENV=test jest --detectOpenHandles --forceExit"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "nodemon": "^3.1.0",
+    "supertest": "^7.0.0"
+  }
+}

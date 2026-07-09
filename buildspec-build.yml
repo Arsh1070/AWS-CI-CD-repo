@@ -1,0 +1,31 @@
+version: 0.2
+
+env:
+  variables:
+    AWS_REGION: "us-east-1"
+    ECR_REPO_NAME: "aws-cicd-demo"
+
+phases:
+  pre_build:
+    commands:
+      - echo "Logging in to Amazon ECR..."
+      - aws ecr get-login-password --region $AWS_REGION | docker login --username AWS --password-stdin $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com
+      - REPO_URI=$AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPO_NAME
+      - COMMIT_HASH=$(echo $CODEBUILD_RESOLVED_SOURCE_VERSION | cut -c 1-8)
+  build:
+    commands:
+      - echo "Installing dependencies..."
+      - npm ci
+      - echo "Building dev docker image..."
+      - docker build --build-arg NODE_ENV=development -t $REPO_URI:dev -t $REPO_URI:$COMMIT_HASH .
+  post_build:
+    commands:
+      - echo "Pushing dev image to ECR..."
+      - docker push $REPO_URI:dev
+      - docker push $REPO_URI:$COMMIT_HASH
+
+artifacts:
+  files:
+    - appspec-dev.yml
+    - appspec-prod.yml
+    - scripts/**/*

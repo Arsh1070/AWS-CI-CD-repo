@@ -1,0 +1,21 @@
+version: 0.2
+
+env:
+  variables:
+    AWS_REGION: "us-east-1"
+    ECR_REPO_NAME: "aws-cicd-demo"
+
+phases:
+  build:
+    commands:
+      - REPO_URI=$AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPO_NAME
+      - aws ecr get-login-password --region $AWS_REGION | docker login --username AWS --password-stdin $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com
+      - echo "Promoting tested dev image to prod tag..."
+      - docker pull $REPO_URI:dev
+      - docker tag $REPO_URI:dev $REPO_URI:prod
+      - docker push $REPO_URI:prod
+
+artifacts:
+  files:
+    - appspec-prod.yml
+    - scripts/**/*

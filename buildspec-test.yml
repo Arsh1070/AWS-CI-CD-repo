@@ -1,0 +1,24 @@
+version: 0.2
+
+env:
+  variables:
+    AWS_REGION: "us-east-1"
+    ECR_REPO_NAME: "aws-cicd-demo"
+
+phases:
+  pre_build:
+    commands:
+      - REPO_URI=$AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPO_NAME
+      - aws ecr get-login-password --region $AWS_REGION | docker login --username AWS --password-stdin $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com
+      - echo "Pulling dev image built in previous stage..."
+      - docker pull $REPO_URI:dev
+  build:
+    commands:
+      - echo "Running test suite inside dev image..."
+      - docker run --rm $REPO_URI:dev npm test
+
+artifacts:
+  files:
+    - appspec-dev.yml
+    - appspec-prod.yml
+    - scripts/**/*
