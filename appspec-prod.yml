@@ -4,9 +4,6 @@ files:
   - source: /
     destination: /home/ec2-user/app
 hooks:
-  BeforeInstall:
-    - location: scripts/install_dependencies.sh
-      timeout: 300
   ApplicationStop:
     - location: scripts/stop_prod.sh
       timeout: 60
